@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Countries Filter</title>
+
+    <style>
+      .cards {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+        gap: 20px;
+        padding: 40px;
+      }
+
+      .card1 {
+        display: flex;
+        flex-direction: column;
+        border: 1px solid black;
+        padding: 10px;
+        border-radius: 8px;
+      }
+
+      .izdeu {
+        padding: 20px 40px;
+        display: flex;
+        gap: 10px;
+      }
+    </style>
+  </head>
+
+  <body>
+    <div class="container">
+      <div class="izdeu">
+        <input
+          type="text"
+          class="input"
+          placeholder="Search for a country..."
+        />
+
+        <select id="selectRole">
+          <option value="all">Filter by Region</option>
+          <option value="africa">Africa</option>
+          <option value="americas">Americas</option>
+          <option value="asia">Asia</option>
+          <option value="europe">Europe</option>
+          <option value="oceania">Oceania</option>
+        </select>
+
+        <select id="themeSelector">
+          <option value="light">Light</option>
+          <option value="dark">Dark</option>
+        </select>
+
+        <button class="search">Search</button>
+      </div>
+
+      <div class="cards"></div>
+    </div>
+
+    <script>
+      const input = document.querySelector(".input");
+      const container = document.querySelector(".cards");
+      const btn = document.querySelector(".search");
+      const regionSelect = document.querySelector("#selectRole");
+      const themeSelector = document.querySelector("#themeSelector");
+      const URL = "./data.json";
+
+      themeSelector.addEventListener("change", (event) => {
+        if (event.target.value === "dark") {
+          document.body.style.backgroundColor = "black";
+          document.body.style.color = "white";
+        } else {
+          document.body.style.backgroundColor = "white";
+          document.body.style.color = "black";
+        }
+      });
+
+      async function addNewCountries() {
+        container.innerHTML = "";
+
+        const response = await fetch(URL);
+        const data = await response.json();
+
+        const searchText = input.value.trim().toLowerCase();
+        const selectedRegion = regionSelect.value.toLowerCase();
+
+        const filtered = data.filter((country) => {
+          const matchesSearch = country.name.toLowerCase().includes(searchText);
+
+          const matchesRegion =
+            selectedRegion === "all"
+              ? true
+              : country.region.toLowerCase() === selectedRegion;
+
+          return matchesSearch && matchesRegion;
+        });
+
+        if (filtered.length === 0) {
+          container.innerHTML = "<h2>No countries found</h2>";
+          return;
+        }
+
+        filtered.forEach((country) => {
+          const card = document.createElement("div");
+          card.className = "card1";
+
+          card.innerHTML = `
+          <img src="${country.flags.png}" style="width:100%" />
+          <h3>${country.name}</h3>
+          <p>Population: ${country.population.toLocaleString()}</p>
+          <p>Region: ${country.region}</p>
+          <p>Capital: ${country.capital}</p>
+        `;
+
+          container.appendChild(card);
+        });
+      }
+
+      btn.addEventListener("click", addNewCountries);
+      regionSelect.addEventListener("change", addNewCountries);
+
+      addNewCountries();
+    </script>
+  </body>
+</html>
